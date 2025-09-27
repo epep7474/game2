@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ular Modern - Biru & Putih</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2a4b8d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #ffffff, #a8d0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .game-board {
+            background-color: #0d1b3e;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            background-color: #0a1429;
+        }
+
+        .game-info {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 250px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-container {
+            margin-bottom: 20px;
+        }
+
+        .score-title {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4dabf7;
+        }
+
+        .high-score {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: #a5d8ff;
+        }
+
+        .controls {
+            margin: 20px 0;
+        }
+
+        .control-title {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .control-keys {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 150px;
+            margin: 0 auto;
+        }
+
+        .key {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 50px;
+            font-weight: bold;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .key.active {
+            background: rgba(77, 171, 247, 0.5);
+            transform: scale(0.95);
+        }
+
+        .key.up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .key.left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .key.right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .key.down {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            background: linear-gradient(to right, #4dabf7, #339af0);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button#pauseBtn {
+            background: linear-gradient(to right, #ffa94d, #ff922b);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 27, 62, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .game-over.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .game-over h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        .game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            max-width: 600px;
+        }
+
+        .instructions h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .d-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 200px;
+            margin: 0 auto;
+        }
+
+        .d-pad .key {
+            height: 60px;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-info {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .mobile-controls {
+                display: block;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ULAR MODERN</h1>
+            <p class="subtitle">Game klasik dengan sentuhan modern</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="game-board">
+                <canvas id="gameCanvas" width="400" height="400"></canvas>
+                <div class="game-over" id="gameOver">
+                    <h2>GAME OVER</h2>
+                    <p>Skor Anda: <span id="finalScore">0</span></p>
+                    <button id="restartBtn">Main Lagi</button>
+                </div>
+            </div>
+            
+            <div class="game-info">
+                <div class="score-container">
+                    <div class="score-title">SKOR</div>
+                    <div class="score" id="score">0</div>
+                    <div class="high-score">High Score: <span id="highScore">0</span></div>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-title">KONTROL (KEYBOARD)</div>
+                    <div class="control-keys">
+                        <div class="key up">↑</div>
+                        <div class="key left">←</div>
+                        <div class="key right">→</div>
+                        <div class="key down">↓</div>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button id="startBtn">Mulai Game</button>
+                    <button id="pauseBtn">Jeda</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="control-title">KONTROL (TOUCH)</div>
+            <div class="d-pad">
+                <div class="key up">↑</div>
+                <div class="key left">←</div>
+                <div class="key right">→</div>
+                <div class="key down">↓</div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Cara Bermain</h3>
+            <p>Gunakan tombol panah pada keyboard atau tombol di layar untuk menggerakkan ular.</p>
+            <p>Makan makanan (kotak biru) untuk menambah panjang ular dan skor.</p>
+            <p>Hindari menabrak dinding atau tubuh ular sendiri.</p>
+        </div>
+    </div>
+
+    <script>
+        // Elemen DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const finalScoreElement = document.getElementById('finalScore');
+        const gameOverElement = document.getElementById('gameOver');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const controlKeys = document.querySelectorAll('.key');
+
+        // Konstanta game
+        const gridSize = 20;
+        const gridWidth = canvas.width / gridSize;
+        const gridHeight = canvas.height / gridSize;
+
+        // Variabel game
+        let snake = [];
+        let food = {};
+        let direction = 'right';
+        let nextDirection = 'right';
+        let gameSpeed = 120;
+        let gameInterval;
+        let score = 0;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let isPaused = false;
+        let isGameOver = false;
+
+        // Inisialisasi game
+        function init() {
+            // Set high score
+            highScoreElement.textContent = highScore;
+            
+            // Reset snake
+            snake = [
+                {x: 5, y: 10},
+                {x: 4, y: 10},
+                {x: 3, y: 10}
+            ];
+            
+            // Generate makanan pertama
+            generateFood();
+            
+            // Reset variabel game
+            score = 0;
+            scoreElement.textContent = score;
+            direction = 'right';
+            nextDirection = 'right';
+            isGameOver = false;
+            gameOverElement.classList.remove('show');
+            
+            // Gambar game state awal
+            draw();
+        }
+
+        // Generate makanan di posisi acak
+        function generateFood() {
+            food = {
+                x: Math.floor(Math.random() * gridWidth),
+                y: Math.floor(Math.random() * gridHeight)
+            };
+            
+            // Pastikan makanan tidak muncul di atas ular
+            for (let segment of snake) {
+                if (segment.x === food.x && segment.y === food.y) {
+                    return generateFood();
+                }
+            }
+        }
+
+        // Update game state
+        function update() {
+            if (isPaused || isGameOver) return;
+            
+            // Update arah ular
+            direction = nextDirection;
+            
+            // Hitung posisi kepala baru berdasarkan arah
+            const head = {...snake[0]};
+            switch(direction) {
+                case 'up': head.y--; break;
+                case 'down': head.y++; break;
+                case 'left': head.x--; break;
+                case 'right': head.x++; break;
+            }
+            
+            // Deteksi tabrakan dengan dinding
+            if (head.x < 0 || head.x >= gridWidth || head.y < 0 || head.y >= gridHeight) {
+                gameOver();
+                return;
+            }
+            
+            // Deteksi tabrakan dengan tubuh sendiri
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // Tambahkan kepala baru
+            snake.unshift(head);
+            
+            // Deteksi jika ular memakan makanan
+            if (head.x === food.x && head.y === food.y) {
+                // Tambah skor
+                score += 10;
+                scoreElement.textContent = score;
+                
+                // Generate makanan baru
+                generateFood();
+                
+                // Tingkatkan kecepatan game
+                if (gameSpeed > 50 && score % 50 === 0) {
+                    gameSpeed -= 5;
+                    clearInterval(gameInterval);
+                    gameInterval = setInterval(gameLoop, gameSpeed);
+                }
+            } else {
+                // Hapus ekor jika tidak makan
+                snake.pop();
+            }
+        }
+
+        // Gambar game
+        function draw() {
+            // Bersihkan canvas
+            ctx.fillStyle = '#0a1429';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Gambar grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Gambar ular
+            snake.forEach((segment, index) => {
+                if (index === 0) {
+                    // Kepala ular
+                    ctx.fillStyle = '#4dabf7';
+                    ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+                    
+                    // Mata ular
+                    ctx.fillStyle = 'white';
+                    const eyeSize = gridSize / 5;
+                    const offset = gridSize / 3;
+                    
+                    if (direction === 'right') {
+                        ctx.fillRect(segment.x * gridSize + gridSize - offset, segment.y * gridSize + offset, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - offset, segment.y * gridSize + gridSize - offset - eyeSize, eyeSize, eyeSize);
+                    } else if (direction === 'left') {
+                        ctx.fillRect(segment.x * gridSize + offset - eyeSize, segment.y * gridSize + offset, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + offset - eyeSize, segment.y * gridSize + gridSize - offset - eyeSize, eyeSize, eyeSize);
+                    } else if (direction === 'up') {
+                        ctx.fillRect(segment.x * gridSize + offset, segment.y * gridSize + offset - eyeSize, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - offset - eyeSize, segment.y * gridSize + offset - eyeSize, eyeSize, eyeSize);
+                    } else if (direction === 'down') {
+                        ctx.fillRect(segment.x * gridSize + offset, segment.y * gridSize + gridSize - offset, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - offset - eyeSize, segment.y * gridSize + gridSize - offset, eyeSize, eyeSize);
+                    }
+                } else {
+                    // Tubuh ular dengan gradasi warna
+                    const intensity = 255 - (index / snake.length) * 100;
+                    ctx.fillStyle = `rgb(77, 171, 247, ${intensity/255})`;
+                    ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+                    
+                    // Pola pada tubuh ular
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                    ctx.fillRect(segment.x * gridSize + 2, segment.y * gridSize + 2, gridSize - 4, gridSize - 4);
+                }
+            });
+            
+            // Gambar makanan dengan efek glow
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * gridSize + gridSize/2, 
+                food.y * gridSize + gridSize/2, 
+                gridSize/2 - 2, 
+                0, 
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Efek glow pada makanan
+            ctx.shadowColor = '#ff6b6b';
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // Gambar efek partikel pada makanan
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * gridSize + gridSize/2 - 3, 
+                food.y * gridSize + gridSize/2 - 3, 
+                2, 
+                0, 
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        // Game over
+        function gameOver() {
+            isGameOver = true;
+            clearInterval(gameInterval);
+            
+            // Update high score
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHighScore', highScore);
+                highScoreElement.textContent = highScore;
+            }
+            
+            // Tampilkan layar game over
+            finalScoreElement.textContent = score;
+            gameOverElement.classList.add('show');
+        }
+
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+        }
+
+        // Event listeners untuk kontrol keyboard
+        document.addEventListener('keydown', (e) => {
+            // Highlight tombol kontrol yang ditekan
+            controlKeys.forEach(key => {
+                if (key.textContent === '↑' && e.key === 'ArrowUp') key.classList.add('active');
+                if (key.textContent === '↓' && e.key === 'ArrowDown') key.classList.add('active');
+                if (key.textContent === '←' && e.key === 'ArrowLeft') key.classList.add('active');
+                if (key.textContent === '→' && e.key === 'ArrowRight') key.classList.add('active');
+            });
+            
+            // Ubah arah berdasarkan tombol yang ditekan
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (direction !== 'down') nextDirection = 'up';
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                    if (direction !== 'up') nextDirection = 'down';
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                    if (direction !== 'right') nextDirection = 'left';
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                    if (direction !== 'left') nextDirection = 'right';
+                    e.preventDefault();
+                    break;
+                case ' ':
+                    // Spasi untuk menjeda/melanjutkan
+                    togglePause();
+                    e.preve
